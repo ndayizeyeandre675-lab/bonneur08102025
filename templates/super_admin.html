@@ -1,0 +1,159 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Super Admin Panel | Smart Poultry{% endblock %}
+{% block content %}
+    <!-- Super Admin Header -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <h1 class="display-4 fw-bold text-center" style="color: var(--primary-color);">
+          <i class="fas fa-crown me-3"></i>Super Admin Panel
+        </h1>
+        <p class="lead text-center text-muted">System-wide administration and user management</p>
+      </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row g-4 mb-5">
+      {% for role_stat in role_stats %}
+      <div class="col-md-3">
+        <div class="card-modern p-4 text-center">
+          <h3 class="fw-bold mb-2" style="color: var(--primary-color);">{{ role_stat.count }}</h3>
+          <p class="text-muted mb-0">{{ role_stat.role.replace('_', ' ').title() }}{{ 's' if role_stat.count != 1 else '' }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- User Management -->
+    <div class="card-modern p-0">
+      <div class="p-4 border-bottom">
+        <h3 class="fw-bold mb-0">
+          <i class="fas fa-users me-2"></i>All System Users
+        </h3>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead style="background: var(--primary-color); color: white;">
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Last Login</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td class="fw-bold">#{{ user.id }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                {% if user.id != session.user.user_id %}
+                  <form method="post" action="/super_admin/change_role/{{ user.id }}" style="display:inline-block;">
+                    <select name="role" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                      <option value="super_admin" {% if user.role == 'super_admin' %}selected{% endif %}>Super Admin</option>
+                      <option value="vendor" {% if user.role == 'vendor' %}selected{% endif %}>Vendor</option>
+                      <option value="customer" {% if user.role == 'customer' %}selected{% endif %}>Customer</option>
+                    </select>
+                  </form>
+                {% else %}
+                  <span class="badge bg-danger">Super Admin</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if user.id != session.user.user_id %}
+                  <a href="/super_admin/toggle_user/{{ user.id }}" class="btn btn-sm {% if user.is_active %}btn-success{% else %}btn-danger{% endif %}">
+                    {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                  </a>
+                {% else %}
+                  <span class="badge bg-success">Active</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if user.created_at %}{{ user.created_at[:10] }}{% else %}N/A{% endif %}
+              </td>
+              <td>
+                {% if user.last_login %}{{ user.last_login[:10] }}{% else %}Never{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- API Key Management -->
+    <div class="row g-4 mt-4">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-key me-2"></i>OpenRouter API Key Management
+          </h5>
+          <p class="text-muted mb-3">Configure the OpenRouter API key for AI-powered product recommendations</p>
+          
+          <div class="alert {% if api_key_configured %}alert-success{% else %}alert-warning{% endif %} mb-3">
+            <i class="fas {% if api_key_configured %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} me-2"></i>
+            <strong>Status:</strong> 
+            {% if api_key_configured %}
+              API Key Configured - {{ api_key_preview }}
+            {% else %}
+              No API Key Configured
+            {% endif %}
+          </div>
+
+          <form method="post" action="/super_admin/update_api_key">
+            <div class="mb-3">
+              <label for="api_key" class="form-label fw-bold">OpenRouter API Key</label>
+              <input type="password" class="form-control" id="api_key" name="api_key" 
+                     placeholder="Enter your OpenRouter API key" required>
+              <small class="form-text text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                This key is stored securely in .env file and will NOT be committed to GitHub (protected by .gitignore)
+              </small>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-2"></i>Update API Key
+            </button>
+            <a href="https://openrouter.ai/keys" target="_blank" class="btn btn-outline-secondary ms-2">
+              <i class="fas fa-external-link-alt me-2"></i>Get OpenRouter API Key
+            </a>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mt-4">
+      <div class="col-md-6">
+        <div class="card-modern p-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-shield-alt me-2"></i>System Security
+          </h5>
+          <p class="text-muted mb-3">Monitor and manage system security settings</p>
+          <button class="btn btn-outline-primary" disabled>
+            <i class="fas fa-cog me-2"></i>Security Settings (Coming Soon)
+          </button>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card-modern p-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-chart-bar me-2"></i>System Analytics
+          </h5>
+          <p class="text-muted mb-3">View detailed system usage and performance metrics</p>
+          <button class="btn btn-outline-primary" disabled>
+            <i class="fas fa-chart-line me-2"></i>View Analytics (Coming Soon)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Admin -->
+    <div class="text-center mt-5">
+      <a href="/admin" class="btn btn-primary-modern">
+        <i class="fas fa-arrow-left me-2"></i>Back to Admin Dashboard
+      </a>
+{% endblock %}

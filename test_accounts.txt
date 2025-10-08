@@ -1,0 +1,24 @@
+# Super Admin Account Example
+Super Admin Name: Example Super Admin
+Email: superadmin@example.com
+Password: SuperAdmin123!
+Role: super_admin
+
+# Test Account Credentials
+
+# Vendor Account Example
+Vendor Name: Example Vendor
+Email: vendor@example.com
+Password: ExamplePassword123!
+Role: vendor
+
+# Customer Account Example
+Customer Name: Example Customer
+Email: customer@example.com
+Password: ExamplePassword123!
+Role: customer
+
+# Note:
+# - Replace with real credentials if you have them.
+# - Only vendor and customer roles are supported in this system.
+# - For security, do not share real passwords publicly.
